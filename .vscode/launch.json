@@ -9,9 +9,9 @@
       "windows": {
         "program": "${workspaceFolder}/cfg_engine/bin/cfg_engine.exe"
       },
-      "args": ["examples/exemplo_definicao.c3e", "saida_debug.txt"],
+      "args": ["examples/exemplo_definicao.c3e", "output/saida_debug.txt"],
       "stopAtEntry": false,
-      "cwd": "${workspaceFolder}/cfg_engine",
+      "cwd": "${workspaceFolder}",
       "environment": [],
       "externalConsole": false,
       "MIMode": "gdb",

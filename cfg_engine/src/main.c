@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "\nUso:\n");
         fprintf(stderr, "  %s <arquivo_c3e_entrada> <arquivo_saida>\n\n", argv[0]);
         fprintf(stderr, "Exemplo:\n");
-        fprintf(stderr, "  %s examples/exemplo_definicao.c3e saida.txt\n\n", argv[0]);
+        fprintf(stderr, "  %s examples/exemplo_definicao.c3e output/saida.txt\n\n", argv[0]);
         return 1;
     }
 

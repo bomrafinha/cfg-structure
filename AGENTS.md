@@ -92,13 +92,17 @@ cfg-structure/
 │   ├── relatorio_projeto.md
 │   ├── ementa_e_notas_de_aula_compiladores.pdf
 │   └── guia_ambiente_e_execucao.md
+├── examples/                    # Casos de teste de C3E (.c3e)
 ├── cfg_engine/                  # Projeto em C (código-fonte profissional e executável)
 │   ├── include/                 # Arquivos de cabeçalho (.h)
 │   ├── src/                     # Arquivos fonte (.c)
 │   ├── bin/                     # Binário executável compilado
-│   ├── examples/                # Casos de teste de C3E (.c3e)
 │   ├── Makefile                 # Makefile portátil (Linux e Windows MinGW)
 │   └── CMakeLists.txt           # Build CMake multiplataforma
+├── output/                      # Relatórios gerados (.txt)
+├── run.sh                       # Script de execução e automação para Linux
+├── run.cmd                      # Script de execução e automação para Windows
+├── Makefile                     # Atalho de compilação na raiz
 ├── .agents/                     # Arquivos de apoio (Customizações Antigravity)
 │   ├── rules/                   # Regras de projeto (.md)
 │   └── skills/                  # Habilidades sob demanda (.md)
@@ -114,7 +118,19 @@ cfg-structure/
 
 ## 4. Comandos Essenciais
 
-### Compilação
+### Execução Automatizada (Scripts)
+Os scripts geram automaticamente os relatórios na pasta `output/` (criada caso não exista):
+```bash
+# No Linux (lote ou arquivo específico - saídas geradas em output/)
+./run.sh
+./run.sh examples/exemplo_definicao.c3e
+
+# No Windows (lote ou arquivo específico - saídas geradas em output\)
+run.cmd
+run.cmd examples\exemplo_definicao.c3e
+```
+
+### Compilação Manual
 ```bash
 # Na raiz do workspace
 make
@@ -123,13 +139,13 @@ make
 cd cfg_engine && make
 ```
 
-### Execução de Testes
+### Execução Direta via CLI
 ```bash
 make run
 
-# Execução direta CLI
-./cfg_engine/bin/cfg_engine cfg_engine/examples/exemplo_definicao.c3e saida_definicao.txt
-./cfg_engine/bin/cfg_engine cfg_engine/examples/exemplo_quicksort_slides.c3e saida_quicksort.txt
+# Execução direta do binário
+./cfg_engine/bin/cfg_engine examples/exemplo_definicao.c3e output/saida_definicao.txt
+./cfg_engine/bin/cfg_engine examples/exemplo_quicksort_slides.c3e output/saida_quicksort.txt
 ```
 
 ---

@@ -17,12 +17,12 @@
     {
       "label": "Run CFG Engine (Exemplo Definicao)",
       "type": "shell",
-      "command": "./bin/cfg_engine examples/exemplo_definicao.c3e saida_definicao.txt",
+      "command": "./cfg_engine/bin/cfg_engine examples/exemplo_definicao.c3e output/exemplo_definicao.txt",
       "windows": {
-        "command": ".\\bin\\cfg_engine.exe examples\\exemplo_definicao.c3e saida_definicao.txt"
+        "command": ".\\cfg_engine\\bin\\cfg_engine.exe examples\\exemplo_definicao.c3e output\\exemplo_definicao.txt"
       },
       "options": {
-        "cwd": "${workspaceFolder}/cfg_engine"
+        "cwd": "${workspaceFolder}"
       },
       "dependsOn": ["Build CFG Engine (Make)"],
       "problemMatcher": []

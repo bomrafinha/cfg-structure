@@ -13,21 +13,28 @@ O projeto é desenvolvido em **C puro (C99/C11)** e possui suporte a compilaçã
 
 ```text
 cfg-structure/
-├── documentation/               # Documentação técnica e especificações
+├── documentation/               # Documentação técnica e relatórios
+│   ├── definicao_original.md
 │   ├── especificacao_trabalho_cfg.md
+│   ├── funcionamento_do_codigo.md
+│   ├── relatorio_projeto.md
 │   ├── ementa_e_notas_de_aula_compiladores.pdf
 │   └── guia_ambiente_e_execucao.md
+├── examples/                    # Arquivos de teste (.c3e)
 ├── cfg_engine/                  # Código-fonte e binários do programa
 │   ├── include/                 # Cabeçalhos (.h)
 │   ├── src/                     # Implementação (.c)
 │   ├── bin/                     # Executável gerado
-│   ├── examples/                # Arquivos de teste (.c3e)
 │   ├── Makefile                 # Automação de compilação POSIX / MinGW
 │   └── CMakeLists.txt           # Build multiplataforma
-├── .agents/                     # Configurações de agentes e regras (Antigravity)
+├── output/                      # Pasta com os arquivos de saída gerados (.txt)
+├── run.sh                       # Script de execução rápida para Linux
+├── run.cmd                      # Script de execução rápida para Windows
+├── Makefile                     # Atalho de compilação raiz
+├── .agents/                     # Arquivos de apoio (Customizações Antigravity)
 │   ├── rules/
 │   └── skills/
-├── .github/                     # Instruções para GitHub Copilot / VSCode
+├── .github/                     # Arquivo de apoio (GitHub Copilot / VSCode)
 │   └── copilot-instructions.md
 └── .vscode/                     # Configurações para o VSCode
     ├── tasks.json
@@ -169,40 +176,74 @@ O executável estará localizado em:
 
 ## 4. Como Executar o Programa
 
-O programa recebe como argumentos o caminho do arquivo de entrada com as instruções em C3E e o caminho do arquivo de saída onde o resultado do CFG será gravado.
+O projeto fornece duas maneiras de execução: através dos **scripts de automação (`run.sh` e `run.cmd`)** na raiz do workspace (método recomendado), ou **diretamente via binário compilado**.
 
-### 4.1 Sintaxe de Execução
+---
+
+### 4.1 Scripts de Automação Rápida (`run.sh` no Linux e `run.cmd` no Windows)
+
+Para simplificar a experiência e garantir máxima robustez, foram disponibilizados os scripts `run.sh` (para Linux) e `run.cmd` (para Windows) localizados na raiz do projeto.
+
+#### Recursos e Comportamento dos Scripts:
+1. **Verificação e Compilação Automática:**
+   - Antes de executar, o script verifica se o executável compilado (`cfg_engine` ou `cfg_engine.exe`) existe em `cfg_engine/bin/`.
+   - Se o executável **não existir**, o script tenta compilá-lo automaticamente invocando o compilador/Makefile.
+   - Caso as ferramentas de compilação (`gcc`, `make`) não estejam instaladas ou a compilação falhe, o script interrompe o processo e, **sem fechar a janela** (efetuando uma pausa interativa), exibe uma mensagem de diagnóstico clara orientando como proceder.
+2. **Diretório Padronizado de Saída (`output/`):**
+   - Os arquivos de saída gerados são direcionados automaticamente para a pasta **`output/`**, localizada na raiz do projeto (no mesmo nível de `run.sh` e `run.cmd`).
+   - Se a pasta `output/` **não existir**, o próprio script a cria automaticamente antes de iniciar o processamento.
+3. **Processamento em Lote (Sem Argumentos):**
+   - Caso o script seja chamado **sem nenhum argumento**, ele processa automaticamente **todos os arquivos de teste** presentes na pasta `examples/`.
+   - Os relatórios de saída são gravados dentro da pasta `output/`, com o mesmo nome do arquivo original e extensão alterada para `.txt` (ex: `output/exemplo_definicao.txt`, `output/exemplo_quicksort_slides.txt`).
+4. **Execução com Arquivo Específico:**
+   - Passando apenas o arquivo de entrada: o script processa o arquivo e gera o relatório `.txt` correspondente dentro de `output/` (ex: `output/<nome_base>.txt`).
+   - Passando arquivo de entrada e arquivo de saída: grava exatamente no caminho de saída especificado pelo usuário.
+
+#### Exemplos de Uso no Linux (`run.sh`):
+```bash
+# 1. Processamento em lote de todos os exemplos (saída gerada em output/)
+./run.sh
+
+# 2. Processar um arquivo específico gerando em output/<nome>.txt
+./run.sh examples/exemplo_definicao.c3e
+
+# 3. Processar especificando caminho de saída customizado
+./run.sh examples/exemplo_definicao.c3e output/meu_resultado.txt
+```
+
+#### Exemplos de Uso no Windows (`run.cmd` via Prompt de Comando, PowerShell ou duplo-clique):
+```cmd
+:: 1. Processamento em lote de todos os exemplos (saída gerada em output\)
+run.cmd
+
+:: 2. Processar um arquivo específico gerando em output\<nome>.txt
+run.cmd examples\exemplo_definicao.c3e
+
+:: 3. Processar especificando caminho de saída customizado
+run.cmd examples\exemplo_definicao.c3e output\meu_resultado.txt
+```
+
+---
+
+### 4.2 Execução Direta via Binário de Linha de Comando (CLI)
+
+Se preferir invocar o binário compilado diretamente:
 
 ```bash
 # Sintaxe geral
-./bin/cfg_engine <caminho_arquivo_entrada.c3e> <caminho_arquivo_saida.txt>
+./cfg_engine/bin/cfg_engine <caminho_arquivo_entrada.c3e> <caminho_arquivo_saida.txt>
 ```
-
-### 4.2 Exemplos Práticos de Execução
 
 #### No Linux:
 ```bash
-cd cfg_engine
-
-# Executar com o exemplo da definição do trabalho
-./bin/cfg_engine examples/exemplo_definicao.c3e saida_definicao.txt
-
-# Executar com o exemplo do algoritmo Quicksort (slides da aula)
-./bin/cfg_engine examples/exemplo_quicksort_slides.c3e saida_quicksort.txt
-
-# Conferir o resultado gerado
-cat saida_definicao.txt
+./cfg_engine/bin/cfg_engine examples/exemplo_definicao.c3e output/saida_definicao.txt
+cat output/saida_definicao.txt
 ```
 
-#### No Windows (PowerShell ou CMD):
-```powershell
-cd cfg_engine
-
-# Executar com o exemplo da definição
-.\bin\cfg_engine.exe .\examples\exemplo_definicao.c3e saida_definicao.txt
-
-# Conferir o resultado
-type saida_definicao.txt
+#### No Windows:
+```cmd
+.\cfg_engine\bin\cfg_engine.exe .\examples\exemplo_definicao.c3e .\output\saida_definicao.txt
+type .\output\saida_definicao.txt
 ```
 
 ---

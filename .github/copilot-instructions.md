@@ -52,12 +52,16 @@ O objetivo central é processar arquivos contendo **Código de Três Endereços 
 
 ## 4. Comandos de Build e Execução
 ```bash
-# Na raiz do workspace
+# Execução automatizada (compila se necessário e salva relatórios na pasta output/)
+./run.sh                                      # Linux (em lote -> output/*.txt)
+./run.sh examples/exemplo_definicao.c3e       # Linux (arquivo específico -> output/exemplo_definicao.txt)
+run.cmd                                       # Windows (em lote -> output\*.txt)
+run.cmd examples\exemplo_definicao.c3e        # Windows (arquivo específico -> output\exemplo_definicao.txt)
+
+# Compilação manual via Make
 make
 make run
 
-# Direto em cfg_engine
-cd cfg_engine
-make
-./bin/cfg_engine examples/exemplo_definicao.c3e saida.txt
+# Execução direta via CLI
+./cfg_engine/bin/cfg_engine examples/exemplo_definicao.c3e output/saida.txt
 ```

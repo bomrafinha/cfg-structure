@@ -9,8 +9,10 @@ build/
 *.out
 
 # Arquivos de saída de teste
+output/
 cfg_engine/saida_*.txt
 saida_*.txt
+exemplo_*.txt
 
 # Arquivos de sistema e editores
 .DS_Store

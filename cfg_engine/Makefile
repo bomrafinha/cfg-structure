@@ -29,7 +29,13 @@ $(BIN_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 run: $(TARGET)
-	./$(TARGET) examples/exemplo_definicao.c3e saida_definicao.txt
+ifeq ($(OS),Windows_NT)
+	@if not exist ..\output mkdir ..\output
+	$(TARGET) ..\examples\exemplo_definicao.c3e ..\output\exemplo_definicao.txt
+else
+	@mkdir -p ../output
+	./$(TARGET) ../examples/exemplo_definicao.c3e ../output/exemplo_definicao.txt
+endif
 
 clean:
 ifeq ($(OS),Windows_NT)

@@ -81,11 +81,27 @@ clean:
 1. **No Linux:**
    ```bash
    make clean && make
-   valgrind --leak-check=full ./bin/cfg_engine examples/exemplo_definicao.c3e saida.txt
+   valgrind --leak-check=full ./cfg_engine/bin/cfg_engine examples/exemplo_definicao.c3e output/saida.txt
    ```
 2. **No Windows (via MinGW):**
    ```cmd
-   mingw32-make clean
-   mingw32-make
-   bin\cfg_engine.exe examples\exemplo_definicao.c3e saida.txt
+   make clean
+   make
+   cfg_engine\bin\cfg_engine.exe examples\exemplo_definicao.c3e output\saida.txt
    ```
+
+---
+
+## 4. Scripts de Automação Multiplataforma (`run.sh` e `run.cmd`)
+
+Na raiz do repositório, encontram-se os scripts de orquestração de execução:
+- `run.sh` (Bash para Linux):
+  - Verifica se o diretório de destino `output/` existe; se não existir, cria-o automaticamente (`mkdir -p output`).
+  - Verifica se o binário `cfg_engine/bin/cfg_engine` existe; se não, verifica `gcc` e `make` e compila automaticamente.
+  - Caso falte compilador ou a compilação falhe, exibe mensagem explicativa e pausa a execução sem fechar o terminal.
+  - Sem argumentos: executa em lote todos os arquivos de `examples/`, gerando relatórios em `output/<nome>.txt`.
+  - Com 1 argumento: executa no arquivo indicado e salva em `output/<nome>.txt`.
+  - Com 2 argumentos: executa no arquivo de entrada e salva no caminho de saída customizado.
+- `run.cmd` (Batch para Windows):
+  - Idêntico comportamento ao `run.sh`, adaptado para ambientes Windows (CMD/PowerShell ou duplo-clique), garantindo a criação de `output\` e saída de relatórios nessa pasta.
+  - Emite `pause` interativo em caso de falha para garantir que a janela não feche subitamente.
