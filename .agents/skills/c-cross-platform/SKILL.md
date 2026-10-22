@@ -5,6 +5,10 @@ description: Práticas, configurações de build e orientações para compilaç�
 
 # Habilidade: Compilação e Portabilidade Multiplataforma em C
 
+> **Nota sobre Arquivos de Apoio:** Este documento é parte integrante dos **arquivos de apoio** do projeto (diretrizes, regras, habilidades e instruções de agentes). Quando o usuário se referir a "arquivos de apoio", está se referindo a este e aos demais arquivos em `.agents/`, `AGENTS.md` e `.github/`.
+>
+> **Diretriz de Código-Fonte:** O código-fonte em C (`cfg_engine/`) é software independente de engenharia. Não insira no código referências a professores, usuários, disciplinas, nomes de livros-texto, trabalhos de faculdade ou universidades. Mantenha comentários técnicos abundantes e foco estrito no algoritmo.
+
 Esta habilidade orienta como garantir que o código em C seja 100% portável entre distribuições Linux (Ubuntu, Fedora) e Windows (MinGW-w64, MSVC).
 
 ---
@@ -31,12 +35,14 @@ Esta habilidade orienta como garantir que o código em C seja 100% portável ent
 4. **Flags de Compilação Recomendadas:**
    - Padrão: `-std=c11 -Wall -Wextra -pedantic`
    - Debug: `-g3 -DDEBUG -fsanitize=address,undefined` (no GCC/Clang Linux).
+5. **Comentários de Código Extensos:**
+   - Todo arquivo e função deve conter comentários explicativos estruturados no padrão Doxygen, explicitando precondições, complexidade e funcionamento dos algoritmos.
 
 ---
 
 ## 2. Estrutura do Makefile Multiplataforma
 
-O Makefile do projeto deve detectar automaticamente se está rodando em ambiente Linux ou Windows (MSYS2/MinGW):
+O Makefile do projeto detecta automaticamente se está rodando em ambiente Linux ou Windows (MSYS2/MinGW):
 
 ```makefile
 CC ?= gcc
@@ -56,7 +62,7 @@ else
     RM = rm -rf
 endif
 
-SRCS = $(wildcard $(SRC_DIR)/*.c) main.c
+SRCS = $(wildcard $(SRC_DIR)/*.c)
 
 all: $(TARGET)
 

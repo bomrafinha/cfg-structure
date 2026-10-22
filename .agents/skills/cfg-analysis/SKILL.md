@@ -1,9 +1,13 @@
 ---
 name: cfg-analysis
-description: Guia e procedimentos detalhados para analisar código de 3 endereços (C3E), identificar líderes, particionar blocos básicos e construir o Grafo de Fluxo de Controle (CFG) conforme o Livro do Dragão e a metodologia do Prof. Dorneles.
+description: Guia e procedimentos técnicos para analisar código de 3 endereços (C3E), identificar líderes, particionar blocos básicos e construir o Grafo de Fluxo de Controle (CFG).
 ---
 
 # Habilidade: Análise de Código de Três Endereços e Construção de CFG
+
+> **Nota sobre Arquivos de Apoio:** Este documento é parte integrante dos **arquivos de apoio** do projeto (diretrizes, regras, habilidades e instruções de agentes). Quando o usuário se referir a "arquivos de apoio", está se referindo a este e aos demais arquivos em `.agents/`, `AGENTS.md` e `.github/`.
+>
+> **Diretriz de Código-Fonte:** O código-fonte em C (`cfg_engine/`) é software independente de engenharia. Não insira no código referências a professores, usuários, disciplinas, nomes de livros-texto, trabalhos de faculdade ou universidades. Mantenha comentários técnicos abundantes e foco estrito no algoritmo.
 
 Esta habilidade fornece instruções passo a passo para implementar, debugar e validar o processo de identificação de blocos básicos e montagem da estrutura de Grafo de Fluxo de Controle (CFG).
 
@@ -26,7 +30,7 @@ Arquivo de Entrada (.c3e)
 3. Mapeamento de Rótulos para Índices de Instruções
         │
         ▼
-4. Aplicação do Algoritmo de Líderes (Livro do Dragão)
+4. Aplicação do Algoritmo de Líderes (3 Regras Canônicas)
         │
         ▼
 5. Particionamento em Blocos Básicos (<bb 1>, <bb 2>, ...)
@@ -103,5 +107,5 @@ Para cada bloco básico $B_m$ com última instrução $u$:
 
 - **Rótulos sem comandos subsequentes imediatos:** Se um rótulo vier sozinho em uma linha, ele deve ser associado ao próximo comando válido da sequência.
 - **Rótulos repetidos ou múltiplos para o mesmo comando:** Mapear todos os nomes de rótulo para o mesmo índice de instrução.
-- **Desvios para trás (Loops):** Comuns em `while` e `for`. O algoritmo do Livro do Dragão trata naturalmente desvios para instruções com índice menor que $k$, criando laços no grafo.
+- **Desvios para trás (Loops):** Comuns em laços de repetição. O algoritmo trata naturalmente desvios para instruções com índice menor que $k$, criando arestas de retorno (ciclos) no grafo.
 - **Blocos inacessíveis (Código Morto):** O grafo de fluxo ainda pode conter blocos que não possuem predecessores exceto a entrada. Eles devem ser listados e seus sucessores devidamente identificados.

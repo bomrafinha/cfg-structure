@@ -1,12 +1,32 @@
+/**
+ * @file cfg.c
+ * @brief Implementação do construtor de Grafo de Fluxo de Controle (CFG) e particionador de blocos básicos.
+ *
+ * Aplica os algoritmos determinísticos de eleição de líderes, particionamento
+ * de comandos em blocos básicos e resolução de arestas de sucessão (succs).
+ */
+
 #include "cfg.h"
 
+/**
+ * @brief Localiza uma instrução no vetor do programa pelo nome de seu rótulo.
+ *
+ * Estratégia de resolução em três níveis:
+ * 1. Correspondência exata da string normalizada do rótulo;
+ * 2. Correspondência numérica de índice/linha para instruções endereçadas por número (ex: "goto 6");
+ * 3. Correspondência com identificadores de bloco tipo bbN (ex: "bb4" -> bloco ou rótulo "4").
+ *
+ * @param cfg Ponteiro constante para o grafo contendo as instruções.
+ * @param rotulo Nome do rótulo procurado.
+ * @return Índice no vetor de instruções (0..N-1), ou -1 se não for encontrado.
+ */
 int cfg_busca_instrucao_por_rotulo(const GrafoCFG *cfg, const char *rotulo) {
     if (!cfg || !rotulo || strlen(rotulo) == 0) return -1;
 
     char rot_norm[MAX_NOME_ROTULO];
     normaliza_nome_rotulo(rotulo, rot_norm, sizeof(rot_norm));
 
-    /* 1. Busca por rótulo textual exato normalizado */
+    /* Nível 1: Busca por rótulo textual exato previamente normalizado */
     for (int i = 0; i < cfg->total_instrucoes; i++) {
         if (strlen(cfg->instrucoes[i].rotulo_proprio) > 0) {
             char inst_rot_norm[MAX_NOME_ROTULO];
@@ -17,8 +37,7 @@ int cfg_busca_instrucao_por_rotulo(const GrafoCFG *cfg, const char *rotulo) {
         }
     }
 
-    /* 2. Tratamento para casos onde o alvo é numérico (ex: "goto 6", "goto 27")
-          representando número de linha/instrução (1-based ou 0-based) */
+    /* Nível 2: Tratamento para referências puramente numéricas a linhas de código (ex: "goto 6", "goto 27") */
     bool apenas_digitos = true;
     for (size_t k = 0; k < strlen(rot_norm); k++) {
         if (!isdigit((unsigned char)rot_norm[k])) {
@@ -29,17 +48,17 @@ int cfg_busca_instrucao_por_rotulo(const GrafoCFG *cfg, const char *rotulo) {
 
     if (apenas_digitos) {
         int num = atoi(rot_norm);
-        /* Se corresponder a índice 1-based */
+        /* Mapeamento para convenção indexada em 1 (1-based) */
         if (num >= 1 && num <= cfg->total_instrucoes) {
             return num - 1;
         }
-        /* Se corresponder a índice 0-based */
+        /* Mapeamento para convenção indexada em 0 (0-based) */
         if (num >= 0 && num < cfg->total_instrucoes) {
             return num;
         }
     }
 
-    /* 3. Tratamento para rótulo formato bbN (ex: "bb4" -> busca rótulo "4" ou "<bb 4>") */
+    /* Nível 3: Tratamento para sintaxe 'bbN' (ex: "bb4" faz referência ao rótulo "4" ou "<bb 4>") */
     if (strncmp(rot_norm, "bb", 2) == 0 && isdigit((unsigned char)rot_norm[2])) {
         const char *num_part = rot_norm + 2;
         for (int i = 0; i < cfg->total_instrucoes; i++) {
@@ -52,6 +71,13 @@ int cfg_busca_instrucao_por_rotulo(const GrafoCFG *cfg, const char *rotulo) {
     return -1;
 }
 
+/**
+ * @brief Identifica o ID do bloco básico que contém uma determinada instrução.
+ *
+ * @param cfg Ponteiro para a estrutura do grafo.
+ * @param indice_instr Índice da instrução a consultar.
+ * @return ID do bloco básico associado, ou -1 caso não pertença a nenhum bloco.
+ */
 int cfg_busca_bloco_por_instrucao(const GrafoCFG *cfg, int indice_instr) {
     if (!cfg || indice_instr < 0 || indice_instr >= cfg->total_instrucoes) return -1;
 
@@ -66,14 +92,23 @@ int cfg_busca_bloco_por_instrucao(const GrafoCFG *cfg, int indice_instr) {
     return -1;
 }
 
+/**
+ * @brief Adiciona uma aresta direcionada de saída (sucessor) a um bloco básico, evitando duplicatas.
+ *
+ * Realoca dinamicamente o vetor de sucessores do bloco caso a capacidade seja excedida.
+ *
+ * @param bloco Bloco básico de origem.
+ * @param id_sucessor ID do bloco básico de destino da aresta.
+ */
 static void adiciona_sucessor(BlocoBasico *bloco, int id_sucessor) {
     if (id_sucessor <= 0) return;
 
-    /* Verificar se já existe para evitar duplicatas */
+    /* Verificar unicidade para não gerar arestas duplicadas no grafo */
     for (int i = 0; i < bloco->total_sucessores; i++) {
         if (bloco->sucessores[i] == id_sucessor) return;
     }
 
+    /* Expansão geométrica do vetor de sucessores */
     if (bloco->total_sucessores >= bloco->capacidade_sucessores) {
         bloco->capacidade_sucessores = (bloco->capacidade_sucessores == 0) ? 4 : bloco->capacidade_sucessores * 2;
         bloco->sucessores = (int *)realloc(bloco->sucessores, bloco->capacidade_sucessores * sizeof(int));
@@ -81,19 +116,39 @@ static void adiciona_sucessor(BlocoBasico *bloco, int id_sucessor) {
     bloco->sucessores[bloco->total_sucessores++] = id_sucessor;
 }
 
+/**
+ * @brief Constrói o Grafo de Fluxo de Controle executando o pipeline em três etapas.
+ *
+ * Etapa 1: Eleição de Líderes
+ * - A instrução de índice 0 é sempre líder;
+ * - O destino de qualquer salto condicional ou incondicional é líder;
+ * - A instrução imediatamente seguinte a qualquer salto é líder.
+ *
+ * Etapa 2: Agrupamento em Blocos Básicos
+ * - Cada líder demarca o início de um bloco;
+ * - As instruções subsequentes são adicionadas até alcançar o próximo líder.
+ *
+ * Etapa 3: Cálculo das Arestas de Sucessão
+ * - Analisa a última instrução de cada bloco para inferir ramificações e fallthrough.
+ *
+ * @param cfg Ponteiro para a estrutura do GrafoCFG contendo as instruções.
+ */
 void cfg_construir(GrafoCFG *cfg) {
     if (!cfg || cfg->total_instrucoes == 0) return;
 
-    /* ETAPA 1: Identificação dos Líderes (Algoritmo do Livro do Dragão) */
-    /* Regra 1: O primeiro comando é um líder */
+    /* =========================================================================
+     * ETAPA 1: Identificação dos Líderes de Blocos Básicos
+     * ========================================================================= */
+
+    /* Regra 1: A primeira instrução do programa é sempre líder */
     cfg->instrucoes[0].eh_lider = true;
 
-    /* Regras 2 e 3: Alvos de desvio e comandos seguintes a desvios */
+    /* Regras 2 e 3: Varredura de desvios para identificação de alvos e comandos seguintes */
     for (int i = 0; i < cfg->total_instrucoes; i++) {
         InstrucaoC3E *instr = &cfg->instrucoes[i];
 
         if (instr->tipo == INSTR_GOTO || instr->tipo == INSTR_IF_GOTO || instr->tipo == INSTR_IF_GOTO_ELSE) {
-            /* Regra 2: Alvo de desvio é líder */
+            /* Regra 2: Qualquer comando que seja alvo de um desvio é líder */
             int alvo1 = cfg_busca_instrucao_por_rotulo(cfg, instr->alvo_salto1);
             if (alvo1 >= 0 && alvo1 < cfg->total_instrucoes) {
                 cfg->instrucoes[alvo1].eh_lider = true;
@@ -106,14 +161,17 @@ void cfg_construir(GrafoCFG *cfg) {
                 }
             }
 
-            /* Regra 3: Comando imediatamente após desvio é líder */
+            /* Regra 3: Qualquer comando que segue imediatamente um desvio é líder */
             if (i + 1 < cfg->total_instrucoes) {
                 cfg->instrucoes[i + 1].eh_lider = true;
             }
         }
     }
 
-    /* ETAPA 2: Construção dos Blocos Básicos */
+    /* =========================================================================
+     * ETAPA 2: Construção e Agrupamento dos Blocos Básicos
+     * ========================================================================= */
+
     cfg->total_blocos = 0;
     cfg->capacidade_blocos = 16;
     cfg->blocos = (BlocoBasico *)malloc(cfg->capacidade_blocos * sizeof(BlocoBasico));
@@ -123,16 +181,17 @@ void cfg_construir(GrafoCFG *cfg) {
 
     for (int i = 0; i < cfg->total_instrucoes; i++) {
         if (cfg->instrucoes[i].eh_lider) {
-            /* Se já havia um bloco sendo construído, ele fecha aqui */
+            /* Realocação do vetor de blocos se necessário */
             if (cfg->total_blocos >= cfg->capacidade_blocos) {
                 cfg->capacidade_blocos *= 2;
                 cfg->blocos = (BlocoBasico *)realloc(cfg->blocos, cfg->capacidade_blocos * sizeof(BlocoBasico));
             }
 
+            /* Inicialização de um novo bloco básico */
             bloco_atual = &cfg->blocos[cfg->total_blocos++];
             memset(bloco_atual, 0, sizeof(BlocoBasico));
 
-            /* Se a instrução líder tiver um rótulo numérico ou tipo bb N, adota como ID */
+            /* Atribuição de ID: se a instrução líder trouxer rótulo bbN ou numérico, utiliza-o */
             int id_personalizado = contador_id_bloco;
             if (strlen(cfg->instrucoes[i].rotulo_proprio) > 0) {
                 char rot_norm[MAX_NOME_ROTULO];
@@ -155,6 +214,7 @@ void cfg_construir(GrafoCFG *cfg) {
             contador_id_bloco = id_personalizado + 1;
         }
 
+        /* Adicionar a instrução atual ao bloco atualmente aberto */
         if (bloco_atual) {
             if (bloco_atual->total_instrucoes >= bloco_atual->capacidade_instrucoes) {
                 bloco_atual->capacidade_instrucoes *= 2;
@@ -165,33 +225,40 @@ void cfg_construir(GrafoCFG *cfg) {
         }
     }
 
-    /* ETAPA 3: Determinação das Arestas e Sucessores (succs) */
+    /* =========================================================================
+     * ETAPA 3: Determinação das Arestas de Sucessão (succs)
+     * ========================================================================= */
+
     for (int b = 0; b < cfg->total_blocos; b++) {
         BlocoBasico *bloco = &cfg->blocos[b];
         if (bloco->total_instrucoes == 0) continue;
 
+        /* A análise de saída depende exclusivamente da última instrução do bloco */
         int idx_ultima_instr = bloco->indices_instrucoes[bloco->total_instrucoes - 1];
         InstrucaoC3E *ultima = &cfg->instrucoes[idx_ultima_instr];
 
         int id_proximo_bloco = (b + 1 < cfg->total_blocos) ? cfg->blocos[b + 1].id : -1;
 
         if (ultima->tipo == INSTR_GOTO) {
+            /* Desvio incondicional: único sucessor é o bloco alvo */
             int idx_alvo = cfg_busca_instrucao_por_rotulo(cfg, ultima->alvo_salto1);
             int id_alvo = cfg_busca_bloco_por_instrucao(cfg, idx_alvo);
             if (id_alvo > 0) {
                 adiciona_sucessor(bloco, id_alvo);
             }
         } else if (ultima->tipo == INSTR_IF_GOTO) {
+            /* Desvio condicional: dois sucessores (alvo do salto e fallthrough sequencial) */
             int idx_alvo = cfg_busca_instrucao_por_rotulo(cfg, ultima->alvo_salto1);
             int id_alvo = cfg_busca_bloco_por_instrucao(cfg, idx_alvo);
             if (id_alvo > 0) {
                 adiciona_sucessor(bloco, id_alvo);
             }
-            /* Fallthrough quando a condição é falsa */
+            /* Fallthrough quando a condição não é satisfeita */
             if (id_proximo_bloco > 0) {
                 adiciona_sucessor(bloco, id_proximo_bloco);
             }
         } else if (ultima->tipo == INSTR_IF_GOTO_ELSE) {
+            /* Desvio condicional com dois alvos explícitos */
             int idx_alvo1 = cfg_busca_instrucao_por_rotulo(cfg, ultima->alvo_salto1);
             int id_alvo1 = cfg_busca_bloco_por_instrucao(cfg, idx_alvo1);
             int idx_alvo2 = cfg_busca_instrucao_por_rotulo(cfg, ultima->alvo_salto2);
@@ -200,7 +267,7 @@ void cfg_construir(GrafoCFG *cfg) {
             if (id_alvo1 > 0) adiciona_sucessor(bloco, id_alvo1);
             if (id_alvo2 > 0) adiciona_sucessor(bloco, id_alvo2);
         } else {
-            /* Comando sequencial normal (atribuição, etc.) */
+            /* Comandos comuns (atribuição, chamadas, etc.): transição sequencial por fallthrough */
             if (id_proximo_bloco > 0) {
                 adiciona_sucessor(bloco, id_proximo_bloco);
             }
@@ -208,6 +275,11 @@ void cfg_construir(GrafoCFG *cfg) {
     }
 }
 
+/**
+ * @brief Libera com integridade toda a memória dinâmica associada ao grafo.
+ *
+ * @param cfg Grafo a ter sua memória liberada.
+ */
 void cfg_liberar(GrafoCFG *cfg) {
     if (!cfg) return;
 
