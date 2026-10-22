@@ -1,0 +1,26 @@
+if n<m goto 27
+i = m - 1
+j = n
+T1 = n * 4
+v = a[T1]
+i = i + 1
+T2 = i * 4
+T3 = a[T2]
+if T3 < v goto 6
+j = j - 1
+T2 = j * 4
+T3 = a[T2]
+if T3 > v goto 10
+if i >= y goto 22
+T2 = i * 4
+x = a[T2]
+T3 = j * 4
+T4 = a[T3]
+a[T2] = T4
+a[T3] = x
+goto 6
+x = a[T2]
+T4 = n * 4
+T5 = a[T4]
+a[T2] = T5
+a[T4] = x

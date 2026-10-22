@@ -1,0 +1,8 @@
+T1 = a > b
+if T1 == 0 goto LB01
+a = c
+goto LB02
+LB01:
+b = c
+LB02:
+t2 = a + b

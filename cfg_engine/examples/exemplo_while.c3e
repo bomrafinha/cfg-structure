@@ -1,0 +1,6 @@
+LB000:
+if i >= n goto LB001
+T000 = i + 1
+i = T000
+goto LB000
+LB001:

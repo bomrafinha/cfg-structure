@@ -1,1 +1,45 @@
-# cfg-structure
+# CFG Structure Engine
+
+Motor de identificação de blocos básicos e construção do **Grafo de Fluxo de Controle (CFG — Control Flow Graph)** a partir de arquivos de Código de Três Endereços (C3E / TAC).
+
+Desenvolvido para a disciplina de **Compiladores** do **Prof. Dr. Ricardo Vargas Dorneles**, fundamentado no clássico **Livro do Dragão** (*Compilers: Principles, Techniques, and Tools* — Aho, Lam, Sethi, Ullman).
+
+---
+
+## 🚀 Início Rápido
+
+### Compilação (Linux ou Windows MinGW)
+```bash
+make
+```
+
+### Execução com Exemplo Padrão
+```bash
+make run
+```
+
+### Execução Personalizada
+```bash
+./cfg_engine/bin/cfg_engine cfg_engine/examples/exemplo_definicao.c3e saida.txt
+```
+
+---
+
+## 📁 Estrutura do Workspace
+
+- **[documentation/](file:///home/rafael.rossa/Projetos/cfg-structure/documentation)**:
+  - [especificacao_trabalho_cfg.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/especificacao_trabalho_cfg.md): Especificação completa do trabalho com requisitos, teoria e formato de saída.
+  - [guia_ambiente_e_execucao.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/guia_ambiente_e_execucao.md): Passo a passo para configurar e rodar em Ubuntu/Debian, Fedora/RHEL e Windows 10+.
+  - [ementa_e_notas_de_aula_compiladores.pdf](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/ementa_e_notas_de_aula_compiladores.pdf): Notas de aula oficiais da disciplina.
+- **[cfg_engine/](file:///home/rafael.rossa/Projetos/cfg-structure/cfg_engine)**:
+  - `src/` e `include/`: Código-fonte em C padrão ISO C11 (lexer, parser, construtor de CFG, formatador de I/O).
+  - `examples/`: Casos de teste em C3E (exemplo da definição, quicksort dos slides, laços e condicionais).
+  - `bin/`: Diretório do binário compilado.
+  - `Makefile` e `CMakeLists.txt`: Automação de compilação multiplataforma.
+- **Configurações de Agentes e IDEs**:
+  - [AGENTS.md](file:///home/rafael.rossa/Projetos/cfg-structure/AGENTS.md): Guia mestre para Antigravity e agentes autônomos.
+  - [.agents/rules/compiladores_cfg.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/rules/compiladores_cfg.md): Regras de análise e sintaxe C3E.
+  - [.agents/skills/cfg-analysis/SKILL.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/skills/cfg-analysis/SKILL.md): Algoritmo de líderes e particionamento de blocos.
+  - [.agents/skills/c-cross-platform/SKILL.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/skills/c-cross-platform/SKILL.md): Práticas de portabilidade em C.
+  - [.github/copilot-instructions.md](file:///home/rafael.rossa/Projetos/cfg-structure/.github/copilot-instructions.md): Instruções para GitHub Copilot e VSCode.
+  - `.vscode/`: Arquivos `tasks.json`, `launch.json` e `settings.json` prontos para desenvolvimento e debug.
