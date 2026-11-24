@@ -13,11 +13,26 @@
 #include "io_formatter.h"
 
 /**
+ * @brief Exibe as instruções de uso da ferramenta na linha de comando.
+ *
+ * @param nome_programa Nome do executável invocado (argv[0]).
+ */
+static void imprimir_uso(const char *nome_programa) {
+    fprintf(stderr, "\nUso:\n");
+    fprintf(stderr, "  %s <arquivo_c3e_entrada> [arquivo_saida]\n\n", nome_programa);
+    fprintf(stderr, "Exemplos:\n");
+    fprintf(stderr, "  %s examples/exemplo_definicao.c3e output/saida.txt\n", nome_programa);
+    fprintf(stderr, "  %s examples/exemplo_definicao.c3e\n\n", nome_programa);
+}
+
+/**
  * @brief Função principal da aplicação CLI.
  *
- * Espera exatamente 2 parâmetros posicionais via linha de comando:
- * - argv[1]: Caminho do arquivo de entrada com as instruções em C3E;
- * - argv[2]: Caminho do arquivo de saída onde o resultado será gravado.
+ * Modos de invocação suportados:
+ * - 2 argumentos (argc >= 3): utiliza argv[1] como entrada e argv[2] como saída;
+ * - 1 argumento  (argc == 2): utiliza argv[1] como entrada e "saida_cfg.txt" como saída padrão;
+ * - 0 argumentos (argc == 1): tenta executar o arquivo de demonstração padrão
+ *   "examples/exemplo_definicao.c3e" gerando "saida_cfg.txt", se presente.
  *
  * @param argc Quantidade de argumentos passados na linha de comando.
  * @param argv Vetor de strings contendo os argumentos.
@@ -29,17 +44,35 @@ int main(int argc, char *argv[]) {
     printf("   Analise de Blocos Basicos e Fluxo de Controle C3E\n");
     printf("=====================================================\n");
 
-    /* Validação dos argumentos fornecidos */
-    if (argc < 3) {
-        fprintf(stderr, "\nUso:\n");
-        fprintf(stderr, "  %s <arquivo_c3e_entrada> <arquivo_saida>\n\n", argv[0]);
-        fprintf(stderr, "Exemplo:\n");
-        fprintf(stderr, "  %s examples/exemplo_definicao.c3e output/saida.txt\n\n", argv[0]);
-        return 1;
-    }
+    const char *arquivo_entrada = NULL;
+    const char *arquivo_saida = NULL;
+    const char *entrada_padrao = "examples/exemplo_definicao.c3e";
+    const char *saida_padrao = "saida_cfg.txt";
 
-    const char *arquivo_entrada = argv[1];
-    const char *arquivo_saida = argv[2];
+    /* Resolução flexível dos argumentos de entrada e saída */
+    if (argc >= 3) {
+        arquivo_entrada = argv[1];
+        arquivo_saida = argv[2];
+    } else if (argc == 2) {
+        arquivo_entrada = argv[1];
+        arquivo_saida = saida_padrao;
+        printf("\n[INFO] Arquivo de saida nao especificado. Utilizando padrao: %s\n", arquivo_saida);
+    } else {
+        /* Sem argumentos: verifica disponibilidade do arquivo de exemplo padrão */
+        FILE *teste = fopen(entrada_padrao, "r");
+        if (teste) {
+            fclose(teste);
+            arquivo_entrada = entrada_padrao;
+            arquivo_saida = saida_padrao;
+            printf("\n[INFO] Nenhum argumento informado. Executando demonstracao padrao:\n");
+            printf("       Entrada: %s\n", arquivo_entrada);
+            printf("       Saida:   %s\n", arquivo_saida);
+            imprimir_uso(argv[0]);
+        } else {
+            imprimir_uso(argv[0]);
+            return 1;
+        }
+    }
 
     /* Fase 1: Inicialização e carga do arquivo de entrada */
     printf("\n[1/4] Carregando e analisando instrucoes de: %s\n", arquivo_entrada);

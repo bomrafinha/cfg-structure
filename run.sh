@@ -15,7 +15,9 @@ OUTPUT_DIR="$SCRIPT_DIR/output"
 pausar_se_necessario() {
     # Exibe pausa sem fechar a janela em caso de erro
     echo ""
-    read -r -p "Pressione [Enter] para continuar..." _unused
+    if [ -t 0 ]; then
+        read -r -p "Pressione [Enter] para continuar..." _unused || true
+    fi
 }
 
 # 1. Garantir que a pasta de saída (output) exista
@@ -64,9 +66,12 @@ if [ ! -f "$BIN_EXE" ]; then
         pausar_se_necessario
         exit 1
     fi
+
     echo "Compilacao concluida com sucesso!"
     echo ""
 fi
+
+chmod +x "$BIN_EXE" 2>/dev/null || true
 
 # 3. Execução do programa
 if [ -n "$1" ]; then

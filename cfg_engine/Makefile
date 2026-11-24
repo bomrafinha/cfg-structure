@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS = -std=c11 -Wall -Wextra -pedantic -Iinclude
+CFLAGS = -std=c11 -Wall -Wextra -pedantic -O2 -Iinclude
 SRC_DIR = src
 INC_DIR = include
 BIN_DIR = bin
@@ -8,9 +8,11 @@ TARGET = $(BIN_DIR)/cfg_engine
 # Detecta se o ambiente e Windows ou Unix
 ifeq ($(OS),Windows_NT)
     TARGET := $(TARGET).exe
+    LDFLAGS = -static
     MKDIR = if not exist $(BIN_DIR) mkdir $(BIN_DIR)
     RM = del /Q /F
 else
+    LDFLAGS =
     MKDIR = mkdir -p $(BIN_DIR)
     RM = rm -rf
 endif
@@ -22,7 +24,7 @@ all: $(TARGET)
 
 $(TARGET): $(OBJS)
 	@$(MKDIR)
-	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)
+	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET) $(LDFLAGS)
 
 $(BIN_DIR)/%.o: $(SRC_DIR)/%.c
 	@$(MKDIR)

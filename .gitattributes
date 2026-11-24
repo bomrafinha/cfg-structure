@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.c3e text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+cfg_engine/bin/cfg_engine binary
+*.exe binary
+*.pdf binary

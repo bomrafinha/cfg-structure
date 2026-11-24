@@ -48,25 +48,25 @@ make clean # Limpa artefatos compilados
 
 ## 📁 Estrutura do Workspace
 
-- **[documentation/](file:///home/rafael.rossa/Projetos/cfg-structure/documentation)**:
-  - [definicao_original.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/definicao_original.md): Texto original da definição do projeto com formatação preservada.
-  - [especificacao_trabalho_cfg.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/especificacao_trabalho_cfg.md): Especificação completa do projeto com requisitos, teoria e formato de saída.
-  - [funcionamento_do_codigo.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/funcionamento_do_codigo.md): Explicação técnica minuciosa da arquitetura e funcionamento interno do código em C.
-  - [relatorio_projeto.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/relatorio_projeto.md): Relatório formal de engenharia, algoritmos, complexidade e validação experimental.
-  - [guia_ambiente_e_execucao.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/guia_ambiente_e_execucao.md): Passo a passo para configurar e rodar em Ubuntu/Debian, Fedora/RHEL e Windows 10+.
-  - [ementa_e_notas_de_aula_compiladores.pdf](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/ementa_e_notas_de_aula_compiladores.pdf): Notas de aula oficiais de referência.
-- **[examples/](file:///home/rafael.rossa/Projetos/cfg-structure/examples)**: Casos de teste em C3E (exemplo da definição, quicksort dos slides, laços e condicionais).
-- **[cfg_engine/](file:///home/rafael.rossa/Projetos/cfg-structure/cfg_engine)**:
+- **[documentation/](documentation/)**:
+  - [definicao_original.md](documentation/definicao_original.md): Texto original da definição do projeto com formatação preservada.
+  - [especificacao_trabalho_cfg.md](documentation/especificacao_trabalho_cfg.md): Especificação completa do projeto com requisitos, teoria e formato de saída.
+  - [funcionamento_do_codigo.md](documentation/funcionamento_do_codigo.md): Explicação técnica minuciosa da arquitetura e funcionamento interno do código em C.
+  - [relatorio_projeto.md](documentation/relatorio_projeto.md): Relatório formal de engenharia, algoritmos, complexidade e validação experimental.
+  - [guia_ambiente_e_execucao.md](documentation/guia_ambiente_e_execucao.md): Passo a passo para configurar e rodar em Ubuntu/Debian, Fedora/RHEL e Windows 10+.
+  - [ementa_e_notas_de_aula_compiladores.pdf](documentation/ementa_e_notas_de_aula_compiladores.pdf): Notas de aula oficiais de referência.
+- **[examples/](examples/)**: Casos de teste em C3E (exemplo da definição, quicksort dos slides, laços e condicionais).
+- **[cfg_engine/](cfg_engine/)**:
   - `src/` e `include/`: Código-fonte em C padrão ISO C11 (lexer, parser, construtor de CFG, formatador de I/O).
-  - `bin/`: Diretório do binário compilado.
+  - `bin/`: Diretório dos binários compilados (`cfg_engine` para Linux x86_64 e `cfg_engine.exe` estático para Windows x86_64).
   - `Makefile` e `CMakeLists.txt`: Automação de compilação multiplataforma.
-- **[output/](file:///home/rafael.rossa/Projetos/cfg-structure/output)**: Diretório onde os relatórios gerados (`.txt`) são salvos automaticamente pelos scripts.
-- **[run.sh](file:///home/rafael.rossa/Projetos/cfg-structure/run.sh)** e **[run.cmd](file:///home/rafael.rossa/Projetos/cfg-structure/run.cmd)**: Scripts de automação e execução para Linux e Windows.
-- **Makefile**: Atalho de compilação na raiz do repositório.
+- **[output/](output/)**: Diretório onde os relatórios gerados (`.txt`) são salvos automaticamente pelos scripts.
+- **[run.sh](run.sh)** e **[run.cmd](run.cmd)**: Scripts de automação e execução para Linux e Windows.
+- **[Makefile](Makefile)**: Atalho de compilação na raiz do repositório.
 - **Configurações de Agentes e IDEs**:
-  - [AGENTS.md](file:///home/rafael.rossa/Projetos/cfg-structure/AGENTS.md): Guia mestre para Antigravity e agentes autônomos.
-  - [.agents/rules/compiladores_cfg.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/rules/compiladores_cfg.md): Regras de análise e sintaxe C3E.
-  - [.agents/skills/cfg-analysis/SKILL.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/skills/cfg-analysis/SKILL.md): Algoritmo de líderes e particionamento de blocos.
-  - [.agents/skills/c-cross-platform/SKILL.md](file:///home/rafael.rossa/Projetos/cfg-structure/.agents/skills/c-cross-platform/SKILL.md): Práticas de portabilidade em C.
-  - [.github/copilot-instructions.md](file:///home/rafael.rossa/Projetos/cfg-structure/.github/copilot-instructions.md): Instruções para GitHub Copilot e VSCode.
+  - [AGENTS.md](AGENTS.md): Guia mestre para Antigravity e agentes autônomos.
+  - [.agents/rules/compiladores_cfg.md](.agents/rules/compiladores_cfg.md): Regras de análise e sintaxe C3E.
+  - [.agents/skills/cfg-analysis/SKILL.md](.agents/skills/cfg-analysis/SKILL.md): Algoritmo de líderes e particionamento de blocos.
+  - [.agents/skills/c-cross-platform/SKILL.md](.agents/skills/c-cross-platform/SKILL.md): Práticas de portabilidade em C.
+  - [.github/copilot-instructions.md](.github/copilot-instructions.md): Instruções para GitHub Copilot e VSCode.
   - `.vscode/`: Arquivos `tasks.json`, `launch.json` e `settings.json` prontos para desenvolvimento e debug.

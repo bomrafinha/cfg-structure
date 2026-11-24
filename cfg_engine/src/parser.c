@@ -74,13 +74,11 @@ static bool extrai_rotulo_inicio(char *linha, char *rotulo_saida, size_t rot_sz,
             if (dois_pontos) {
                 size_t len_rot = (size_t)(dois_pontos - linha + 1);
                 if (len_rot >= rot_sz) len_rot = rot_sz - 1;
-                strncpy(rotulo_saida, linha, len_rot);
-                rotulo_saida[len_rot] = '\0';
+                snprintf(rotulo_saida, rot_sz, "%.*s", (int)len_rot, linha);
 
                 const char *resto = dois_pontos + 1;
                 while (isspace((unsigned char)*resto)) resto++;
-                strncpy(resto_linha, resto, resto_sz - 1);
-                resto_linha[resto_sz - 1] = '\0';
+                snprintf(resto_linha, resto_sz, "%s", resto);
                 return true;
             }
         }
@@ -100,13 +98,11 @@ static bool extrai_rotulo_inicio(char *linha, char *rotulo_saida, size_t rot_sz,
         if (valido && dois_pontos > linha) {
             size_t len_rot = (size_t)(dois_pontos - linha + 1);
             if (len_rot >= rot_sz) len_rot = rot_sz - 1;
-            strncpy(rotulo_saida, linha, len_rot);
-            rotulo_saida[len_rot] = '\0';
+            snprintf(rotulo_saida, rot_sz, "%.*s", (int)len_rot, linha);
 
             const char *resto = dois_pontos + 1;
             while (isspace((unsigned char)*resto)) resto++;
-            strncpy(resto_linha, resto, resto_sz - 1);
-            resto_linha[resto_sz - 1] = '\0';
+            snprintf(resto_linha, resto_sz, "%s", resto);
             return true;
         }
     }
@@ -134,8 +130,7 @@ TipoInstrucao parser_identifica_tipo_linha(const char *linha, char *rotulo_saida
     if (alvo2_saida) alvo2_saida[0] = '\0';
 
     char copia[MAX_TEXTO_INSTR];
-    strncpy(copia, linha, sizeof(copia) - 1);
-    copia[sizeof(copia) - 1] = '\0';
+    snprintf(copia, sizeof(copia), "%s", linha);
     trim_whitespace(copia);
 
     LexerEstado lex;
@@ -166,9 +161,9 @@ TipoInstrucao parser_identifica_tipo_linha(const char *linha, char *rotulo_saida
             tok = lexer_proximo_token(&lex);
         }
 
-        if (alvo1_saida) strncpy(alvo1_saida, alvo1, MAX_NOME_ROTULO - 1);
+        if (alvo1_saida) snprintf(alvo1_saida, MAX_NOME_ROTULO, "%s", alvo1);
         if (strlen(alvo2) > 0) {
-            if (alvo2_saida) strncpy(alvo2_saida, alvo2, MAX_NOME_ROTULO - 1);
+            if (alvo2_saida) snprintf(alvo2_saida, MAX_NOME_ROTULO, "%s", alvo2);
             return INSTR_IF_GOTO_ELSE;
         }
         return INSTR_IF_GOTO;
@@ -257,13 +252,12 @@ bool parser_carrega_arquivo(const char *caminho_arquivo, GrafoCFG *cfg) {
 
             if (strlen(resto_instrucao) == 0) {
                 /* Rótulo isolado em sua linha: reter para atribuir ao próximo comando */
-                strncpy(rotulo_pendente, rot_norm, sizeof(rotulo_pendente) - 1);
+                snprintf(rotulo_pendente, sizeof(rotulo_pendente), "%s", rot_norm);
                 continue;
             } else {
                 /* Rótulo e instrução na mesma linha */
-                strncpy(rotulo_pendente, rot_norm, sizeof(rotulo_pendente) - 1);
-                strncpy(linha, resto_instrucao, sizeof(linha) - 1);
-                linha[sizeof(linha) - 1] = '\0';
+                snprintf(rotulo_pendente, sizeof(rotulo_pendente), "%s", rot_norm);
+                snprintf(linha, sizeof(linha), "%s", resto_instrucao);
                 trim_whitespace(linha);
             }
         }
@@ -287,11 +281,11 @@ bool parser_carrega_arquivo(const char *caminho_arquivo, GrafoCFG *cfg) {
         memset(instr, 0, sizeof(InstrucaoC3E));
 
         instr->indice = cfg->total_instrucoes;
-        strncpy(instr->texto, linha, sizeof(instr->texto) - 1);
+        snprintf(instr->texto, sizeof(instr->texto), "%.*s", (int)(sizeof(instr->texto) - 1), linha);
 
         /* Se houver rótulo pendente associado a este comando */
         if (strlen(rotulo_pendente) > 0) {
-            strncpy(instr->rotulo_proprio, rotulo_pendente, sizeof(instr->rotulo_proprio) - 1);
+            snprintf(instr->rotulo_proprio, sizeof(instr->rotulo_proprio), "%s", rotulo_pendente);
             rotulo_pendente[0] = '\0';
         }
 

@@ -33,11 +33,11 @@ Bem-vindo ao projeto **CFG Structure Engine** (`cfg-structure`). Este documento 
 Processar programas escritos em **Código de Três Endereços (C3E / TAC)**, particionar o código em **Blocos Básicos** e construir o **Grafo de Fluxo de Controle (CFG — Control Flow Graph)**, determinando os sucessores (`succs`) de cada bloco e formatando a saída para arquivo conforme o padrão de otimização de compiladores industriais (inspirado no GCC `.011t.cfg`).
 
 ### 1.2 Documentação de Referência Local
-- [especificacao_trabalho_cfg.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/especificacao_trabalho_cfg.md): Especificação completa formatada.
-- [definicao_original.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/definicao_original.md): Texto exato e original da definição do projeto.
-- [funcionamento_do_codigo.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/funcionamento_do_codigo.md): Explicação técnica e arquitetural detalhada de cada módulo e função em C.
-- [relatorio_projeto.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/relatorio_projeto.md): Relatório formal de engenharia e resultados de testes.
-- [guia_ambiente_e_execucao.md](file:///home/rafael.rossa/Projetos/cfg-structure/documentation/guia_ambiente_e_execucao.md): Manual de compilação para Linux (Ubuntu/Fedora) e Windows 10+.
+- [especificacao_trabalho_cfg.md](documentation/especificacao_trabalho_cfg.md): Especificação completa formatada.
+- [definicao_original.md](documentation/definicao_original.md): Texto exato e original da definição do projeto.
+- [funcionamento_do_codigo.md](documentation/funcionamento_do_codigo.md): Explicação técnica e arquitetural detalhada de cada módulo e função em C.
+- [relatorio_projeto.md](documentation/relatorio_projeto.md): Relatório formal de engenharia e resultados de testes.
+- [guia_ambiente_e_execucao.md](documentation/guia_ambiente_e_execucao.md): Manual de compilação para Linux (Ubuntu/Fedora) e Windows 10+.
 
 ### 1.3 Algoritmo Clássico de Determinação de Blocos Básicos
 1. **Identificação dos Líderes:**

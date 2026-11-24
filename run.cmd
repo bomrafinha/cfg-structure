@@ -34,7 +34,10 @@ if not exist "%BIN_EXE%" (
         set "MAKE_CMD=mingw32-make"
     ) else (
         where make >nul 2>nul
-        if !errorlevel! equ 0 set "MAKE_CMD=make"
+        if !errorlevel! equ 0 (
+            make --version 2>nul | findstr /I "GNU" >nul
+            if !errorlevel! equ 0 set "MAKE_CMD=make"
+        )
     )
 
     if "!HAS_GCC!"=="0" (
@@ -63,7 +66,7 @@ if not exist "%BIN_EXE%" (
         )
     ) else (
         echo Compilador gcc encontrado, compilando fontes diretamente...
-        gcc -std=c11 -Wall -Wextra -pedantic -I"%CFG_DIR%\include" "%CFG_DIR%\src\*.c" -o "%BIN_EXE%"
+        gcc -std=c11 -Wall -Wextra -pedantic -O2 -static -I"%CFG_DIR%\include" "%CFG_DIR%\src\*.c" -o "%BIN_EXE%"
         if !errorlevel! neq 0 (
             echo.
             echo [ERRO] A compilacao direta via gcc falhou.
@@ -78,6 +81,7 @@ if not exist "%BIN_EXE%" (
         pause
         exit /b 1
     )
+
     echo Compilacao concluida com sucesso!
     echo.
 )
@@ -120,7 +124,7 @@ if not "%~1"=="" (
 
     echo.
     echo ====================================================================
-    echo  Processamento em lote concluido com sucesso (!TOTAL! arquivos).
+    echo  Processamento em lote concluido com sucesso ^(!TOTAL! arquivos^).
     echo  Arquivos de saida gerados na pasta: %OUTPUT_DIR%
     echo ====================================================================
 )
